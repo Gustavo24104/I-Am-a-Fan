@@ -12,6 +12,7 @@ import inimigo
 
 sprites = pygame.sprite.RenderPlain();
 lista_arestas = []
+screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA))
 
 def checar_colisoes(objs):
     # ordena com base do canto esquerdo
@@ -30,25 +31,26 @@ def checar_colisoes(objs):
 
 # 50% de chance de spawnar alguem
 def try_spawn_enemy():
-    candidatos = [inimigo,]
+    print("tentando spawnar")
+    candidatos = [inimigo.Aranha,]
     rng = random.randint(1, 100)
-    if(rng <= 50):
-        pass
+    if(rng <= 100):
+        print("spawnado")
+        novo = random.choice(candidatos)(screen)
+        sprites.add(novo)
 
-screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA))
+
 pygame.mouse.set_visible(False)
 
-# pygame.time.set_timer()
+evento_inimigo = pygame.USEREVENT + 1
+pygame.time.set_timer(evento_inimigo, 3000) # a cada 3 segs tenta spawnar um inimigo
 
-# clock = pygame.time.Clock()
 cursor = Fan()
 aviao = Aviao(utils.clock)
 sprites.add(cursor)
 sprites.add(aviao)
-# = pygame.sprite.RenderPlain((cursor, aviao))
 lista_arestas.append(cursor)
 lista_arestas.append(aviao)
-# = [cursor, aviao]
 cenario = Cenario()
 
 while True:
@@ -58,6 +60,8 @@ while True:
         if event.type == pygame.QUIT:
             pygame.quit()
             raise SystemExit
+        if event.type == evento_inimigo:
+            try_spawn_enemy()
     aviao.mouse_pressed = pygame.mouse.get_pressed()[0]
     cursor.mouse_pressed = pygame.mouse.get_pressed()[0]
 

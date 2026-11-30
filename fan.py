@@ -66,8 +66,7 @@ class Fan(pygame.sprite.Sprite):
         return novo
     
     def update(self):
-        pos = pygame.mouse.get_pos()
-        self.rect.topleft = pos
+        self.rect.topleft = pygame.mouse.get_pos()
         
         if (self.mouse_pressed):
             accel = 50 * utils.dt

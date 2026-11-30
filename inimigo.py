@@ -16,16 +16,20 @@ import random
 # segue o brainstorm 
 
 
- 
 class Aranha(pygame.sprite.Sprite):
     def __init__(self, screen) -> None:
         self.screen = screen
         TAMANHO_ARANHA = 50
         self.image = pygame.Surface([TAMANHO_ARANHA, TAMANHO_ARANHA], pygame.SRCALPHA)
+        self.rect = self.image.get_rect();
         pygame.draw.circle(self.image, (0, 0, 0), (TAMANHO_ARANHA/2, TAMANHO_ARANHA/2), TAMANHO_ARANHA/2)
         
-        self.xSpawn = random.randint(-utils.LIMITE_CAMERA, utils.LIMITE_CAMERA - 20) # penso q aparecer bem na borda nao eh mto legal
-        self.ySpawn = random.randint(utils.TETO, utils.CHAO - 100)
+        # self.xSpawn = # penso q aparecer bem na borda nao eh mto legal
+        # self.ySpawn = 
+        
+        self.rect.x = random.randint(utils.PAREDE_ESQ, utils.PAREDE_DIR);
+        self.rect.y = random.randint(utils.TETO, utils.CHAO - 100);
+        
         self.size = screen.get_height()
         pygame.sprite.Sprite.__init__(self)
     

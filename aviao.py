@@ -74,7 +74,7 @@ class Aviao(pygame.sprite.Sprite):
             mx, my = pygame.mouse.get_pos()
             # o mouse esta em coordenadas de tela; converte para o mundo
             mouseDirX, mouseDirY, dist = self.get_dir(mx + utils.cam_x, my)
-            print("distancia: " + str(dist))
+            # print("distancia: " + str(dist))
             # mouseDirX, mouseDirY = self.get_dir(*pygame.mouse.get_pos())
             self.accel[0], self.accel[1] = mouseDirX * (-600 * (200/dist)), \
                 (mouseDirY * (-1700 * (200/dist)) + self.GRAVIDADE_CONST)
@@ -87,8 +87,8 @@ class Aviao(pygame.sprite.Sprite):
         self.currSpeed[0] -= self.ATRITO[0] * self.currSpeed[0] * dt
         self.currSpeed[1] -= self.ATRITO[1] * self.currSpeed[1] * dt
 
-        print("velocidade x: " + str(self.currSpeed[0] * dt))
-        print("velocidade y: " + str(self.currSpeed[1] * dt))
+        # print("velocidade x: " + str(self.currSpeed[0] * dt))
+        # print("velocidade y: " + str(self.currSpeed[1] * dt))
         
         if(self.currSpeed[0] > self.MAX_SPEED[0]):
             self.currSpeed[0] = self.MAX_SPEED[0]
