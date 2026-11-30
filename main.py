@@ -3,6 +3,7 @@ from os import curdir
 import pygame;
 from aviao import *;
 from fan import *;
+from cenario import Cenario
 import utils
 import functools
 
@@ -21,19 +22,15 @@ def checar_colisoes(objs):
                 colisoes.append( (objs[i], objs[j]) )
     return colisoes
 
-screen = pygame.display.set_mode((1280, 720))
+screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA))
 pygame.mouse.set_visible(False)
-bg = pygame.Surface(screen.get_size()).convert()
-bg.fill("white")
-
-screen.blit(bg, (0,0))
-pygame.display.flip()
 
 # clock = pygame.time.Clock()
 cursor = Fan()
 aviao = Aviao(utils.clock)
 sprites = pygame.sprite.RenderPlain((cursor, aviao))
 lista_arestas = [cursor, aviao]
+cenario = Cenario()
 
 while True:
     utils.dt = utils.clock.tick(utils.TARGET_FPS) / 1000
@@ -42,20 +39,25 @@ while True:
         if event.type == pygame.QUIT:
             pygame.quit()
             raise SystemExit
-        aviao.mouse_pressed = pygame.mouse.get_pressed()[0]
-        
-    screen.blit(bg, (0, 0))
-    
-    # graficos
-    pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1)
+    aviao.mouse_pressed = pygame.mouse.get_pressed()[0]
+
     sprites.update()
-    cols = checar_colisoes(lista_arestas)
-    
-    if((aviao, cursor) in cols or (cursor, aviao) in cols):
-        aviao.kill()
-    
-    bg.fill("white")
-    sprites.draw(screen)
-    pygame.display.flip();
+
+    # camera: segue o aviao na horizontal (1/4 da tela)
+    alvo = aviao.x + aviao.rect.width / 2 - utils.LARGURA / 2
+    alvo = max(-utils.LIMITE_CAMERA, min(alvo, utils.LIMITE_CAMERA))
+    utils.cam_x += (alvo - utils.cam_x) * min(1, 3 * utils.dt)
+
+    # cols = checar_colisoes(lista_arestas)
+    # if((aviao, cursor) in cols or (cursor, aviao) in cols):
+    #     aviao.kill()
+
+    cenario.desenhar_fundo(screen, utils.cam_x)
+    pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1) #TODO: voce tem um serio problema com linhas vermelhas
+    if aviao.alive():
+        screen.blit(aviao.image, aviao.rect)
+    cenario.desenhar_frente(screen, utils.cam_x)
+    screen.blit(cursor.image, cursor.rect)
+    pygame.display.flip()
 
 pygame.quit()

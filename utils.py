@@ -8,6 +8,14 @@ data_dir = os.path.join(main_dir, "data")
 clock = pygame.time.Clock()
 dt = 0
 TARGET_FPS = 120
+cam_x = 0.0   
+
+LARGURA, ALTURA = 1280, 720
+LIMITE_CAMERA = LARGURA // 4   # a camera anda ate 1/4 da tela para cada lado
+TETO = 0
+CHAO = 592
+PAREDE_ESQ = -LIMITE_CAMERA
+PAREDE_DIR = LARGURA + LIMITE_CAMERA
 
 def loadImage(name, colorkey=None, scale=1.0):
     fullname = os.path.join(data_dir, name)
@@ -24,6 +32,8 @@ def loadImage(name, colorkey=None, scale=1.0):
         image.set_colorkey(colorkey, pygame.RLEACCEL)
     return image, image.get_rect()
 
+
+#TODO: SOM?? vai botar som de vento? seria legal som de vento :D; e som de aranha? som de som. SOM DE TREMOR QUANDO TREMER; coloca uns sons então
 def loadSound(name):
     class NoneSound:
         def play(self):

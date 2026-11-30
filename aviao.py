@@ -9,9 +9,12 @@ class Aviao(pygame.sprite.Sprite):
     def __init__(self, clock) -> None:
         pygame.sprite.Sprite.__init__(self)
         self.image, self.rect = utils.loadImage("aviao.png", -1, 0.1)
+        # posicao no MUNDO em float (o rect eh so a posicao na tela, em int)
+        self.x = 600.0
+        self.y = 300.0
         self.rect.x = 600
         self.rect.y = 300
-        self.GRAVIDADE_CONST = 900;
+        self.GRAVIDADE_CONST = 10;
         self.MAX_SPEED = [1000, 1000]; # (x, y) ?
         self.MIN_SPEED = [-1000, -1000]; # (x, y) ?
         self.ATRITO = [0.8, 0.35] # fiz uns testes e pareceu mais legal aplicar menos atrito na horizontal
@@ -23,8 +26,8 @@ class Aviao(pygame.sprite.Sprite):
 
     # encontra a direcao ate outro ponto, retorna ela (normalizada) e a distancia
     def get_dir(self, x, y):
-        vecX = x - self.rect.x
-        vecY = y - self.rect.y
+        vecX = x - self.x
+        vecY = y - self.y
         mag = math.sqrt((vecX**2 + vecY**2))
         return vecX / mag, vecY / mag, mag
     
@@ -42,13 +45,34 @@ class Aviao(pygame.sprite.Sprite):
     def check_collision(self):
         pass
 
+    def colidir_com_paredes(self):
+        w, h = self.rect.width, self.rect.height
+        # paredes (esquerda e direita)
+        if self.x < utils.PAREDE_ESQ:
+            self.x = utils.PAREDE_ESQ
+            self.currSpeed[0] *= -0.1 #aviao eh empurrado um pouquinho pra tras, pra n bater e ficar parado (se bem que n sei se a gente vai matar se bater na parede neh, ha de se pensar)
+        elif self.x + w > utils.PAREDE_DIR:
+            self.x = utils.PAREDE_DIR - w
+            self.currSpeed[0] *= -0.1
+        # teto
+        if self.y < utils.TETO:
+            self.y = utils.TETO
+            self.currSpeed[1] *= -0.1
+        # chao
+        elif self.y + h > utils.CHAO:
+            self.y = utils.CHAO - h
+            self.currSpeed[1] *= -0.1
+            self.currSpeed[0] *= 0.8
+
     def update(self):
         dt = utils.dt
         # self.accel[1] = self.GRAVIDADE_CONST
         # self.accel[0] = 450
         
         if(self.mouse_pressed):
-            mouseDirX, mouseDirY, dist = self.get_dir(*pygame.mouse.get_pos())
+            mx, my = pygame.mouse.get_pos()
+            # o mouse esta em coordenadas de tela; converte para o mundo
+            mouseDirX, mouseDirY, dist = self.get_dir(mx + utils.cam_x, my)
             print("distancia: " + str(dist))
             # mouseDirX, mouseDirY = self.get_dir(*pygame.mouse.get_pos())
             self.accel[0], self.accel[1] = mouseDirX * (-600 * (200/dist)), \
@@ -76,6 +100,12 @@ class Aviao(pygame.sprite.Sprite):
             self.currSpeed[1] = self.MIN_SPEED[1]
         
         # print("Minha velocidade: " + str(self.currSpeed))
-        self.rect.x += self.currSpeed[0] * dt
-        self.rect.y += self.currSpeed[1] * dt
+        self.x += self.currSpeed[0] * dt
+        self.y += self.currSpeed[1] * dt
+
+        # paredes, teto e chao
+        self.colidir_com_paredes()
+
+        self.rect.x = round(self.x - utils.cam_x)
+        self.rect.y = round(self.y)
         self.check_collision()
