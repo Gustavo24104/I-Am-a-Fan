@@ -25,7 +25,11 @@ def checar_colisoes(objs):
             if(objs[j].rect.left > objs[i].rect.right):
                 break 
             if(objs[i].rect.y < objs[j].rect.bottom and objs[i].rect.bottom > objs[j].rect.y):
-                colisoes.append( (objs[i], objs[j]) )
+                colisoes.append( (objs[i], objs[j]))
+                if(objs[i] == aviao):
+                    aviao.colisao(type(objs[j]))
+                if(objs[j] == aviao):
+                    aviao.colisao(type(objs[i]))
     return colisoes
 
 
@@ -38,6 +42,7 @@ def try_spawn_enemy():
         print("spawnado")
         novo = random.choice(candidatos)(screen)
         sprites.add(novo)
+        lista_arestas.append(novo)
 
 
 pygame.mouse.set_visible(False)
@@ -65,16 +70,15 @@ while True:
     aviao.mouse_pressed = pygame.mouse.get_pressed()[0]
     cursor.mouse_pressed = pygame.mouse.get_pressed()[0]
 
-    sprites.update()
 
     # camera: segue o aviao na horizontal (1/4 da tela)
     alvo = aviao.x + aviao.rect.width / 2 - utils.LARGURA / 2
     alvo = max(-utils.LIMITE_CAMERA, min(alvo, utils.LIMITE_CAMERA))
     utils.cam_x += (alvo - utils.cam_x) * min(1, 3 * utils.dt)
 
+    sprites.update()
+    
     cols = checar_colisoes(lista_arestas)
-    if((aviao, cursor) in cols or (cursor, aviao) in cols):
-        aviao.kill()
 
     cenario.desenhar_fundo(screen, utils.cam_x)
     # pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1) #TODO: voce tem um serio problema com linhas vermelhas

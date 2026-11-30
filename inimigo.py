@@ -27,9 +27,12 @@ class Aranha(pygame.sprite.Sprite):
         # self.xSpawn = # penso q aparecer bem na borda nao eh mto legal
         # self.ySpawn = 
         
-        self.rect.x = random.randint(utils.PAREDE_ESQ, utils.PAREDE_DIR);
+        self.x = random.randint(0, utils.LARGURA) + utils.cam_x
+        self.rect.x = round(self.x - utils.cam_x)
         self.rect.y = random.randint(utils.TETO, utils.CHAO - 100);
         
         self.size = screen.get_height()
         pygame.sprite.Sprite.__init__(self)
     
+    def update(self):
+        self.rect.x = round(self.x - utils.cam_x) # converte para coordenada de mundo

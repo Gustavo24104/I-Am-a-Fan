@@ -2,6 +2,8 @@ from typing import overload
 
 import pygame
 from pygame.event import get
+import fan
+import inimigo
 import utils
 import math
 
@@ -43,9 +45,6 @@ class Aviao(pygame.sprite.Sprite):
         mag = (sumX**2 + sumY**2)**(-0.5)
         self.accel[0], self.accel[1] = sumX * mag, sumY * mag
 
-    def check_collision(self):
-        pass
-
     def colidir_com_paredes(self):
         w, h = self.rect.width, self.rect.height
         # paredes (esquerda e direita)
@@ -64,6 +63,13 @@ class Aviao(pygame.sprite.Sprite):
             self.y = utils.CHAO - h
             self.currSpeed[1] *= -0.1
             self.currSpeed[0] *= 0.8
+
+
+    def colisao(self, outro):
+        if(outro is fan.Fan):
+            self.kill()
+        elif(outro is inimigo.Aranha):
+            self.kill()
 
     def update(self):
         dt = utils.dt
@@ -109,6 +115,3 @@ class Aviao(pygame.sprite.Sprite):
 
         self.rect.x = round(self.x - utils.cam_x)
         self.rect.y = round(self.y)
-        
-        
-        self.check_collision()
