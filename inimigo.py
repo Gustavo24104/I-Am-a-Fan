@@ -29,7 +29,7 @@ class Aranha(pygame.sprite.Sprite):
         
         
         # fisica...
-        self.GRAVIDADE_CONST = 900;
+        self.GRAVIDADE_CONST = 1200;
         self.MAX_SPEED = [1000, 1000]; # (x, y) ?
         self.MIN_SPEED = [-1000, -1000]; # (x, y) ?
         self.ATRITO = [0.8, 0.35]
@@ -60,27 +60,28 @@ class Aranha(pygame.sprite.Sprite):
             
             self.currSpeed[0] += self.accel[0] * dt
             self.currSpeed[1] += self.accel[1] * dt
+            
 
             self.currSpeed[0] -= self.ATRITO[0] * self.currSpeed[0] * dt
             self.currSpeed[1] -= self.ATRITO[1] * self.currSpeed[1] * dt
             
                     
-            if(self.currSpeed[0] > self.MAX_SPEED[0]):
-                self.currSpeed[0] = self.MAX_SPEED[0]
-            if(self.currSpeed[1] > self.MAX_SPEED[1]):
-                self.currSpeed[1] = self.MAX_SPEED[1]
+            # if(self.currSpeed[0] > self.MAX_SPEED[0]):
+            #     self.currSpeed[0] = self.MAX_SPEED[0]
+            # if(self.currSpeed[1] > self.MAX_SPEED[1]):
+            #     self.currSpeed[1] = self.MAX_SPEED[1]
             
-            if(self.currSpeed[0] < self.MIN_SPEED[0]):
-                self.currSpeed[0] = self.MIN_SPEED[0]
-            if(self.currSpeed[1] < self.MIN_SPEED[1]):
-                self.currSpeed[1] = self.MIN_SPEED[1]
+            # if(self.currSpeed[0] < self.MIN_SPEED[0]):
+            #     self.currSpeed[0] = self.MIN_SPEED[0]
+            # if(self.currSpeed[1] < self.MIN_SPEED[1]):
+            #     self.currSpeed[1] = self.MIN_SPEED[1]
                 
             self.x += self.currSpeed[0] * dt
-            self.rect.y += self.currSpeed[1] * dt
+            self.y += self.currSpeed[1] * dt
             
             self.accel = [0, self.GRAVIDADE_CONST]
         
-        elif self.y < self.destino_y:
+        elif self.y < self.destino_y and not self.pulou:
             self.y += 150 * utils.dt # muda o 150 pra mudar o quao rapido ela desce
 
         else:
