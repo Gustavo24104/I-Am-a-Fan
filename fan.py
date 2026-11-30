@@ -22,10 +22,14 @@ class Fan(pygame.sprite.Sprite):
         # fundo
         pygame.draw.circle(self.image, (28, 25, 35), (TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), TAMANHO_CURSOR/2 - 3)
         
-        # pás
-        pygame.draw.line(self.image, (199, 195, 175), (TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (5, TAMANHO_CURSOR/2 - 7), 5)
-        pygame.draw.line(self.image, (199, 195, 175), (TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (TAMANHO_CURSOR - 3, TAMANHO_CURSOR/2 - 7), 5)
-        pygame.draw.line(self.image, (199, 195, 175), (TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (TAMANHO_CURSOR/2, TAMANHO_CURSOR - 3), 5)
+        # pás (cor azul ventilador)
+        pygame.draw.polygon(self.image, (168, 205, 238), [(TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (TAMANHO_CURSOR/2 - 6, 3), (TAMANHO_CURSOR/2 + 6, 3)])                                    # cima
+        pygame.draw.polygon(self.image, (168, 205, 238), [(TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (TAMANHO_CURSOR/2 - 6, TAMANHO_CURSOR - 3), (TAMANHO_CURSOR/2 + 6, TAMANHO_CURSOR - 3)])  # baixo
+        pygame.draw.polygon(self.image, (168, 205, 238), [(TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (3, TAMANHO_CURSOR/2 - 6), (3, TAMANHO_CURSOR/2 + 6)])                                    # esquerda
+        pygame.draw.polygon(self.image, (168, 205, 238), [(TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), (TAMANHO_CURSOR - 3, TAMANHO_CURSOR/2 - 6), (TAMANHO_CURSOR - 3, TAMANHO_CURSOR/2 + 6)])  # direita
+                                                                                                                        
+        # bolinha nu meio
+        pygame.draw.circle(self.image, (100, 140, 180), (TAMANHO_CURSOR/2, TAMANHO_CURSOR/2), 4)
         
         self.rect = self.image.get_rect();
         self.angulo = 0;
