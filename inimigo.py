@@ -4,6 +4,7 @@ import pygame;
 import utils
 import functools
 import random
+import math
 
 # Eu pensei em uma coluna de teia surgir meio aleatorio, dai pra quebrar tem 3 pontos, 
 # onde a fan da um daninho quando encosta (tipo 1 de dano, e o treco tem 3 de dano) ai cada vez q a fan encosta ele treme um pouquinho e da o dano
@@ -17,13 +18,15 @@ import random
 
 
 class Aranha(pygame.sprite.Sprite):
-    def __init__(self, screen) -> None:
+    def __init__(self, screen, player) -> None:
         self.screen = screen
         TAMANHO_ARANHA = 50
         self.image = pygame.Surface([TAMANHO_ARANHA, TAMANHO_ARANHA], pygame.SRCALPHA)
         self.rect = self.image.get_rect();
         pygame.draw.circle(self.image, (0, 0, 0), (TAMANHO_ARANHA/2, TAMANHO_ARANHA/2), TAMANHO_ARANHA/2)
         self.pulou = False
+        self.player = player
+        
         
         # fisica...
         self.GRAVIDADE_CONST = 700;
@@ -51,8 +54,6 @@ class Aranha(pygame.sprite.Sprite):
         
         if(self.pulou): # se pulou entao tem fisica...
             dt = utils.dt
-            self.accel = [0, self.GRAVIDADE_CONST]
-            
             
             self.currSpeed[0] += self.accel[0] * dt
             self.currSpeed[1] += self.accel[1] * dt
@@ -74,6 +75,7 @@ class Aranha(pygame.sprite.Sprite):
             self.x += self.currSpeed[0] * dt
             self.rect.y += self.currSpeed[1] * dt
             
+            self.accel = [0, self.GRAVIDADE_CONST]
         else:
             tempo = pygame.time.get_ticks()
             if (tempo - self.tempo_spawn >= 3000):
@@ -85,4 +87,8 @@ class Aranha(pygame.sprite.Sprite):
     def pulo(self):
         if(not self.pulou):
             self.pulou = True
-            
+            # encontrar direcao ate o player
+            vecX = self.player.x - self.x
+            vecY = self.player.y - self.rect.y 
+            mag = math.sqrt((vecX**2 + vecY**2))
+            self.currSpeed[0], self.currSpeed[1] = (vecX / mag) * 700, ( (vecY - 50) / mag) * 250

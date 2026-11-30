@@ -39,7 +39,7 @@ def try_spawn_enemy():
     candidatos = [inimigo.Aranha,]
     rng = random.randint(1, 100)
     if(rng <= 100):
-        novo = random.choice(candidatos)(screen)
+        novo = random.choice(candidatos)(screen, aviao) 
         sprites.add(novo)
         lista_arestas.append(novo)
         if(type(novo) is inimigo.Aranha):
