@@ -23,16 +23,22 @@ class Aranha(pygame.sprite.Sprite):
         self.image = pygame.Surface([TAMANHO_ARANHA, TAMANHO_ARANHA], pygame.SRCALPHA)
         self.rect = self.image.get_rect();
         pygame.draw.circle(self.image, (0, 0, 0), (TAMANHO_ARANHA/2, TAMANHO_ARANHA/2), TAMANHO_ARANHA/2)
+        self.pulou = False
         
-        # self.xSpawn = # penso q aparecer bem na borda nao eh mto legal
-        # self.ySpawn = 
+
+        xSpawn = random.randint(0, utils.LARGURA) + utils.cam_x
+        ySpawn = random.randint(80, utils.CHAO - 50);
         
-        self.x = random.randint(0, utils.LARGURA) + utils.cam_x
+        self.x = xSpawn
         self.rect.x = round(self.x - utils.cam_x)
-        self.rect.y = random.randint(utils.TETO, utils.CHAO - 100);
+        self.rect.y = ySpawn
         
         self.size = screen.get_height()
         pygame.sprite.Sprite.__init__(self)
     
     def update(self):
         self.rect.x = round(self.x - utils.cam_x) # converte para coordenada de mundo
+        
+        
+    def desenha_teia(self):
+        pygame.draw.line(self.screen, (255, 255, 255, 100), (self.rect.centerx, self.rect.y), (self.rect.centerx, 80), 3)

@@ -11,8 +11,9 @@ import random
 import inimigo
 
 sprites = pygame.sprite.RenderPlain();
+aranhas = pygame.sprite.Group()
 lista_arestas = []
-screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA))
+screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA), pygame.SRCALPHA)
 
 def checar_colisoes(objs):
     # ordena com base do canto esquerdo
@@ -35,7 +36,6 @@ def checar_colisoes(objs):
 
 # 50% de chance de spawnar alguem
 def try_spawn_enemy():
-    print("tentando spawnar")
     candidatos = [inimigo.Aranha,]
     rng = random.randint(1, 100)
     if(rng <= 100):
@@ -43,6 +43,9 @@ def try_spawn_enemy():
         novo = random.choice(candidatos)(screen)
         sprites.add(novo)
         lista_arestas.append(novo)
+        if(type(novo) is inimigo.Aranha):
+            print("aranha")
+            aranhas.add(novo)
 
 
 pygame.mouse.set_visible(False)
@@ -81,11 +84,16 @@ while True:
     cols = checar_colisoes(lista_arestas)
 
     cenario.desenhar_fundo(screen, utils.cam_x)
+    
+    for a in aranhas:
+        if(not a.pulou):
+            a.desenha_teia();
+    
     # pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1) #TODO: voce tem um serio problema com linhas vermelhas
     # if aviao.alive():
         # screen.blit(aviao.image, aviao.rect)
-    cenario.desenhar_frente(screen, utils.cam_x)
     sprites.draw(screen)
+    cenario.desenhar_frente(screen, utils.cam_x)
     # screen.blit(cursor.image, cursor.rect)
     pygame.display.flip()
 
