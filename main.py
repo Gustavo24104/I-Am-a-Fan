@@ -7,7 +7,11 @@ from cenario import Cenario
 import fan
 import utils
 import functools
+import random
+import inimigo
 
+sprites = pygame.sprite.RenderPlain();
+lista_arestas = []
 
 def checar_colisoes(objs):
     # ordena com base do canto esquerdo
@@ -23,14 +27,28 @@ def checar_colisoes(objs):
                 colisoes.append( (objs[i], objs[j]) )
     return colisoes
 
+
+# 50% de chance de spawnar alguem
+def try_spawn_enemy():
+    candidatos = [inimigo,]
+    rng = random.randint(1, 100)
+    if(rng <= 50):
+        pass
+
 screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA))
 pygame.mouse.set_visible(False)
+
+# pygame.time.set_timer()
 
 # clock = pygame.time.Clock()
 cursor = Fan()
 aviao = Aviao(utils.clock)
-sprites = pygame.sprite.RenderPlain((cursor, aviao))
-lista_arestas = [cursor, aviao]
+sprites.add(cursor)
+sprites.add(aviao)
+# = pygame.sprite.RenderPlain((cursor, aviao))
+lista_arestas.append(cursor)
+lista_arestas.append(aviao)
+# = [cursor, aviao]
 cenario = Cenario()
 
 while True:
@@ -56,10 +74,11 @@ while True:
 
     cenario.desenhar_fundo(screen, utils.cam_x)
     # pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1) #TODO: voce tem um serio problema com linhas vermelhas
-    if aviao.alive():
-        screen.blit(aviao.image, aviao.rect)
+    # if aviao.alive():
+        # screen.blit(aviao.image, aviao.rect)
     cenario.desenhar_frente(screen, utils.cam_x)
-    screen.blit(cursor.image, cursor.rect)
+    sprites.draw(screen)
+    # screen.blit(cursor.image, cursor.rect)
     pygame.display.flip()
 
 pygame.quit()
