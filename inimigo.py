@@ -29,10 +29,10 @@ class Aranha(pygame.sprite.Sprite):
         
         
         # fisica...
-        self.GRAVIDADE_CONST = 700;
+        self.GRAVIDADE_CONST = 900;
         self.MAX_SPEED = [1000, 1000]; # (x, y) ?
         self.MIN_SPEED = [-1000, -1000]; # (x, y) ?
-        self.ATRITO = [0.4, 0.35]
+        self.ATRITO = [0.8, 0.35]
         self.currSpeed = [0, 0]; # (x, y)
         self.accel = [0, 0]; # (x, y)
 
@@ -50,6 +50,7 @@ class Aranha(pygame.sprite.Sprite):
         self.tempo_spawn = None       # comeca a contar quando terminar de descer
         
         self.size = screen.get_height()
+        pygame.sprite.Sprite.__init__(self)
     
     def update(self):
         self.rect.x = round(self.x - utils.cam_x) # converte para coordenada de mundo
@@ -78,6 +79,10 @@ class Aranha(pygame.sprite.Sprite):
             self.rect.y += self.currSpeed[1] * dt
             
             self.accel = [0, self.GRAVIDADE_CONST]
+        
+        elif self.y < self.destino_y:
+            self.y += 150 * utils.dt # muda o 150 pra mudar o quao rapido ela desce
+
         else:
             tempo = pygame.time.get_ticks()
             if self.tempo_spawn is None:
