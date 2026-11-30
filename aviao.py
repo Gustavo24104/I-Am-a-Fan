@@ -5,6 +5,7 @@ from pygame.event import get
 import utils
 import math
 
+
 class Aviao(pygame.sprite.Sprite):
     def __init__(self, clock) -> None:
         pygame.sprite.Sprite.__init__(self)
@@ -14,7 +15,7 @@ class Aviao(pygame.sprite.Sprite):
         self.y = 300.0
         self.rect.x = 600
         self.rect.y = 300
-        self.GRAVIDADE_CONST = 10;
+        self.GRAVIDADE_CONST = 500;
         self.MAX_SPEED = [1000, 1000]; # (x, y) ?
         self.MIN_SPEED = [-1000, -1000]; # (x, y) ?
         self.ATRITO = [0.8, 0.35] # fiz uns testes e pareceu mais legal aplicar menos atrito na horizontal
@@ -50,10 +51,10 @@ class Aviao(pygame.sprite.Sprite):
         # paredes (esquerda e direita)
         if self.x < utils.PAREDE_ESQ:
             self.x = utils.PAREDE_ESQ
-            self.currSpeed[0] *= -0.1 #aviao eh empurrado um pouquinho pra tras, pra n bater e ficar parado (se bem que n sei se a gente vai matar se bater na parede neh, ha de se pensar)
+            self.currSpeed[0] *= -0.3 #aviao eh empurrado um pouquinho pra tras, pra n bater e ficar parado (se bem que n sei se a gente vai matar se bater na parede neh, ha de se pensar)
         elif self.x + w > utils.PAREDE_DIR:
             self.x = utils.PAREDE_DIR - w
-            self.currSpeed[0] *= -0.1
+            self.currSpeed[0] *= -0.3
         # teto
         if self.y < utils.TETO:
             self.y = utils.TETO
@@ -108,4 +109,6 @@ class Aviao(pygame.sprite.Sprite):
 
         self.rect.x = round(self.x - utils.cam_x)
         self.rect.y = round(self.y)
+        
+        
         self.check_collision()

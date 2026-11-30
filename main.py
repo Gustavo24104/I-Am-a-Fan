@@ -4,6 +4,7 @@ import pygame;
 from aviao import *;
 from fan import *;
 from cenario import Cenario
+import fan
 import utils
 import functools
 
@@ -40,6 +41,7 @@ while True:
             pygame.quit()
             raise SystemExit
     aviao.mouse_pressed = pygame.mouse.get_pressed()[0]
+    cursor.mouse_pressed = pygame.mouse.get_pressed()[0]
 
     sprites.update()
 
@@ -48,12 +50,12 @@ while True:
     alvo = max(-utils.LIMITE_CAMERA, min(alvo, utils.LIMITE_CAMERA))
     utils.cam_x += (alvo - utils.cam_x) * min(1, 3 * utils.dt)
 
-    # cols = checar_colisoes(lista_arestas)
-    # if((aviao, cursor) in cols or (cursor, aviao) in cols):
-    #     aviao.kill()
+    cols = checar_colisoes(lista_arestas)
+    if((aviao, cursor) in cols or (cursor, aviao) in cols):
+        aviao.kill()
 
     cenario.desenhar_fundo(screen, utils.cam_x)
-    pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1) #TODO: voce tem um serio problema com linhas vermelhas
+    # pygame.draw.line(screen, pygame.Color(255, 0, 0), (aviao.rect.x, aviao.rect.y), (cursor.rect.x, cursor.rect.y), 1) #TODO: voce tem um serio problema com linhas vermelhas
     if aviao.alive():
         screen.blit(aviao.image, aviao.rect)
     cenario.desenhar_frente(screen, utils.cam_x)
