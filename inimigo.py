@@ -43,11 +43,13 @@ class Aranha(pygame.sprite.Sprite):
         
         self.x = xSpawn
         self.rect.x = round(self.x - utils.cam_x)
-        self.rect.y = ySpawn
-        self.tempo_spawn = pygame.time.get_ticks()
+
+        self.y = -TAMANHO_ARANHA
+        self.destino_y = ySpawn
+        self.rect.y = self.y
+        self.tempo_spawn = None       # comeca a contar quando terminar de descer
         
         self.size = screen.get_height()
-        pygame.sprite.Sprite.__init__(self)
     
     def update(self):
         self.rect.x = round(self.x - utils.cam_x) # converte para coordenada de mundo
@@ -78,11 +80,20 @@ class Aranha(pygame.sprite.Sprite):
             self.accel = [0, self.GRAVIDADE_CONST]
         else:
             tempo = pygame.time.get_ticks()
+            if self.tempo_spawn is None:
+                self.tempo_spawn = tempo
             if (tempo - self.tempo_spawn >= 3000):
                 self.pulo()
+
+        self.rect.y = round(self.y)
         
     def desenha_teia(self):
-        pygame.draw.line(self.screen, (255, 255, 255, 100), (self.rect.centerx, self.rect.y), (self.rect.centerx, 80), 3)
+        altura = self.rect.y
+        if altura <= 0:               # aranha ainda acima da tela: sem teia
+            return
+        teia = pygame.Surface((3, altura), pygame.SRCALPHA)
+        teia.fill((255, 255, 255, 100))
+        self.screen.blit(teia, (self.rect.centerx - 1, 0))
         
     def pulo(self):
         if(not self.pulou):
