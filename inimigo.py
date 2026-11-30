@@ -16,14 +16,16 @@ import random
 # segue o brainstorm 
 
 
-
-# sempre spawna em y = 0, entao tem q ver o x
-class Espinho(pygame.sprite.Sprite):
+ 
+class Aranha(pygame.sprite.Sprite):
     def __init__(self, screen) -> None:
         self.screen = screen
-        self.xSpawn = random.randint(0, screen.get_width() - 50) # penso q aparecer bem na borda nao eh mto legal
+        TAMANHO_ARANHA = 50
+        self.image = pygame.Surface([TAMANHO_ARANHA, TAMANHO_ARANHA], pygame.SRCALPHA)
+        pygame.draw.circle(self.image, (0, 0, 0), (TAMANHO_ARANHA/2, TAMANHO_ARANHA/2), TAMANHO_ARANHA/2)
+        
+        self.xSpawn = random.randint(-utils.LIMITE_CAMERA, utils.LIMITE_CAMERA - 20) # penso q aparecer bem na borda nao eh mto legal
+        self.ySpawn = random.randint(utils.TETO, utils.CHAO - 100)
         self.size = screen.get_height()
         pygame.sprite.Sprite.__init__(self)
     
-    def alertSpawn():
-        
