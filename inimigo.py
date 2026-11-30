@@ -18,6 +18,8 @@ import random
 
 class Aranha(pygame.sprite.Sprite):
     def __init__(self, screen) -> None:
+        pygame.sprite.Sprite.__init__(self)
+
         self.screen = screen
         TAMANHO_ARANHA = 50
         self.image = pygame.Surface([TAMANHO_ARANHA, TAMANHO_ARANHA], pygame.SRCALPHA)
@@ -40,11 +42,13 @@ class Aranha(pygame.sprite.Sprite):
         
         self.x = xSpawn
         self.rect.x = round(self.x - utils.cam_x)
-        self.rect.y = ySpawn
-        self.tempo_spawn = pygame.time.get_ticks()
+
+        self.y = -TAMANHO_ARANHA
+        self.destino_y = ySpawn
+        self.rect.y = self.y
+        self.tempo_spawn = None       # comeca a contar quando terminar de descer
         
         self.size = screen.get_height()
-        pygame.sprite.Sprite.__init__(self)
     
     def update(self):
         self.rect.x = round(self.x - utils.cam_x) # converte para coordenada de mundo
@@ -72,15 +76,27 @@ class Aranha(pygame.sprite.Sprite):
                 self.currSpeed[1] = self.MIN_SPEED[1]
                 
             self.x += self.currSpeed[0] * dt
-            self.rect.y += self.currSpeed[1] * dt
-            
-        else:
+            self.y += self.currSpeed[1] * dt
+
+        elif self.y < self.destino_y:
+            self.y += 150 * utils.dt # muda o 150 pra mudar o quao rapido ela desce
+
+        else:                          # chegou: espera 3 s e pula
             tempo = pygame.time.get_ticks()
+            if self.tempo_spawn is None:
+                self.tempo_spawn = tempo
             if (tempo - self.tempo_spawn >= 3000):
                 self.pulo()
+
+        self.rect.y = round(self.y)
         
     def desenha_teia(self):
-        pygame.draw.line(self.screen, (255, 255, 255, 100), (self.rect.centerx, self.rect.y), (self.rect.centerx, 80), 3)
+        altura = self.rect.y
+        if altura <= 0:               # aranha ainda acima da tela: sem teia
+            return
+        teia = pygame.Surface((3, altura), pygame.SRCALPHA)
+        teia.fill((255, 255, 255, 100))
+        self.screen.blit(teia, (self.rect.centerx - 1, 0))
         
     def pulo(self):
         if(not self.pulou):
