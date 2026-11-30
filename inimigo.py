@@ -82,7 +82,7 @@ class Aranha(pygame.sprite.Sprite):
             self.accel = [0, self.GRAVIDADE_CONST]
         
         elif self.y < self.destino_y and not self.pulou:
-            self.y += 150 * utils.dt # muda o 150 pra mudar o quao rapido ela desce
+            self.y += 200 * utils.dt # muda o 150 pra mudar o quao rapido ela desce
 
         else:
             tempo = pygame.time.get_ticks()
@@ -108,4 +108,8 @@ class Aranha(pygame.sprite.Sprite):
             vecX = self.player.x - self.x
             vecY = self.player.y - self.rect.y 
             mag = math.sqrt((vecX**2 + vecY**2))
-            self.currSpeed[0], self.currSpeed[1] = (vecX / mag) * 700, ( (vecY - 50) / mag) * 250
+            
+            self.currSpeed[0] = (vecX / mag) * 700
+            
+            jump_correction = 50 if vecY < 0 else 0
+            self.currSpeed[1] =  ( (vecY - jump_correction) / mag) * 250
