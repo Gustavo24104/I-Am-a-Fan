@@ -24,7 +24,6 @@ class Aviao(pygame.sprite.Sprite):
         self.mouse_pressed = False
         self.currSpeed = [0, 0]; # (x, y)
         self.accel = [0, 0]; # (x, y)
-        self.forces = [0, 0]
         self.clock = clock
 
     # encontra a direcao ate outro ponto, retorna ela (normalizada) e a distancia
@@ -36,14 +35,14 @@ class Aviao(pygame.sprite.Sprite):
     
     # nao normaliza, ai normaliza no final pra decidir a direcao
     # cada vetor aqui eh a componente (x, y)
-    def calcula_aceleracao(self, lista_forcas):
-        sumX = 0
-        sumY = 0
-        for forca in lista_forcas:
-            sumX += forca[0]
-            sumY += forca[1]
-        mag = (sumX**2 + sumY**2)**(-0.5)
-        self.accel[0], self.accel[1] = sumX * mag, sumY * mag
+    # def calcula_aceleracao(self, lista_forcas):
+    #     sumX = 0
+    #     sumY = 0
+    #     for forca in lista_forcas:
+    #         sumX += forca[0]
+    #         sumY += forca[1]
+    #     mag = (sumX**2 + sumY**2)**(-0.5)
+    #     self.accel[0], self.accel[1] = sumX * mag, sumY * mag
 
     def colidir_com_paredes(self):
         w, h = self.rect.width, self.rect.height

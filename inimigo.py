@@ -25,6 +25,15 @@ class Aranha(pygame.sprite.Sprite):
         pygame.draw.circle(self.image, (0, 0, 0), (TAMANHO_ARANHA/2, TAMANHO_ARANHA/2), TAMANHO_ARANHA/2)
         self.pulou = False
         
+        # fisica...
+        self.GRAVIDADE_CONST = 700;
+        self.MAX_SPEED = [1000, 1000]; # (x, y) ?
+        self.MIN_SPEED = [-1000, -1000]; # (x, y) ?
+        self.ATRITO = [0.4, 0.35]
+        self.currSpeed = [0, 0]; # (x, y)
+        self.accel = [0, 0]; # (x, y)
+
+
 
         xSpawn = random.randint(0, utils.LARGURA) + utils.cam_x
         ySpawn = random.randint(80, utils.CHAO - 50);
@@ -32,6 +41,7 @@ class Aranha(pygame.sprite.Sprite):
         self.x = xSpawn
         self.rect.x = round(self.x - utils.cam_x)
         self.rect.y = ySpawn
+        self.tempo_spawn = pygame.time.get_ticks()
         
         self.size = screen.get_height()
         pygame.sprite.Sprite.__init__(self)
@@ -39,6 +49,40 @@ class Aranha(pygame.sprite.Sprite):
     def update(self):
         self.rect.x = round(self.x - utils.cam_x) # converte para coordenada de mundo
         
+        if(self.pulou): # se pulou entao tem fisica...
+            dt = utils.dt
+            self.accel = [0, self.GRAVIDADE_CONST]
+            
+            
+            self.currSpeed[0] += self.accel[0] * dt
+            self.currSpeed[1] += self.accel[1] * dt
+
+            self.currSpeed[0] -= self.ATRITO[0] * self.currSpeed[0] * dt
+            self.currSpeed[1] -= self.ATRITO[1] * self.currSpeed[1] * dt
+            
+                    
+            if(self.currSpeed[0] > self.MAX_SPEED[0]):
+                self.currSpeed[0] = self.MAX_SPEED[0]
+            if(self.currSpeed[1] > self.MAX_SPEED[1]):
+                self.currSpeed[1] = self.MAX_SPEED[1]
+            
+            if(self.currSpeed[0] < self.MIN_SPEED[0]):
+                self.currSpeed[0] = self.MIN_SPEED[0]
+            if(self.currSpeed[1] < self.MIN_SPEED[1]):
+                self.currSpeed[1] = self.MIN_SPEED[1]
+                
+            self.x += self.currSpeed[0] * dt
+            self.rect.y += self.currSpeed[1] * dt
+            
+        else:
+            tempo = pygame.time.get_ticks()
+            if (tempo - self.tempo_spawn >= 3000):
+                self.pulo()
         
     def desenha_teia(self):
         pygame.draw.line(self.screen, (255, 255, 255, 100), (self.rect.centerx, self.rect.y), (self.rect.centerx, 80), 3)
+        
+    def pulo(self):
+        if(not self.pulou):
+            self.pulou = True
+            
