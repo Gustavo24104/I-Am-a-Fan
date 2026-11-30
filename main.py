@@ -16,6 +16,8 @@ sprites = pygame.sprite.RenderPlain();
 aranhas = pygame.sprite.Group()
 lista_arestas = []
 screen = pygame.display.set_mode((utils.LARGURA, utils.ALTURA), pygame.SRCALPHA)
+start = 0
+end = 0
 
 def checar_colisoes(objs):
     # ordena com base do canto esquerdo
@@ -61,6 +63,7 @@ def reiniciar_jogo():
     lista_arestas.extend([novo_cursor, novo_aviao])
     pygame.event.clear([evento_inimigo, utils.event_fimDeJogo])
     pygame.time.set_timer(evento_inimigo, 3000)
+    start = pygame.time.get_ticks()
     
     return novo_aviao, novo_cursor
 
@@ -97,6 +100,7 @@ while True:
         if event.type == evento_inimigo and jogando:
             try_spawn_enemy()
         if event.type == utils.event_fimDeJogo:
+            end = pygame.time.get_ticks()
             sprites.remove(aviao)
             lista_arestas.clear()
             jogando = False
@@ -124,10 +128,11 @@ while True:
     cenario.desenhar_frente(screen, utils.cam_x)
     
     if (not jogando):
+        pontuacao = ((end - start) * 2) // 1000 # 2 pontos por segundo vivo
         screen.blit(tela_morte, (0, 0))
         txt_titulo = fonte_titulo.render("Você perdeu! :(", True, (255, 80, 80))
         txt_sub = fonte_sub.render( "Aperte R para reiniciar!", True, (240, 240, 240)) 
-        txt_pontos = fonte_pontos.render("Pontuação: " + str(0) + " pontos", True, (240, 240, 240)) # TODO: Adicionar pontuacao
+        txt_pontos = fonte_pontos.render("Pontuação: " + str(pontuacao) + " pontos", True, (240, 240, 240)) # TODO: Adicionar pontuacao
         screen.blit(txt_titulo, txt_titulo.get_rect(center=(utils.LARGURA // 2, utils.ALTURA // 2 - 30)))
         screen.blit(txt_sub, txt_sub.get_rect(center=(utils.LARGURA // 2, utils.ALTURA // 2 + 30))) 
         screen.blit(txt_pontos, txt_pontos.get_rect(center=(utils.LARGURA // 2, utils.ALTURA // 2 + 60))) 
