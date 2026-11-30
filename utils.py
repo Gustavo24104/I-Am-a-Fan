@@ -16,6 +16,7 @@ TETO = 0
 CHAO = 592
 PAREDE_ESQ = -LIMITE_CAMERA
 PAREDE_DIR = LARGURA + LIMITE_CAMERA
+event_fimDeJogo = pygame.event.custom_type()
 
 def loadImage(name, colorkey=None, scale=1.0):
     fullname = os.path.join(data_dir, name)

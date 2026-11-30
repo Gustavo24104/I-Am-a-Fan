@@ -111,5 +111,5 @@ class Aranha(pygame.sprite.Sprite):
             
             self.currSpeed[0] = (vecX / mag) * 700
             
-            jump_correction = 50 if vecY < 0 else 0
+            jump_correction = 100 if vecY < 0 else 0
             self.currSpeed[1] =  ( (vecY - jump_correction) / mag) * 250

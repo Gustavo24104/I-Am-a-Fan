@@ -66,9 +66,15 @@ class Aviao(pygame.sprite.Sprite):
 
     def colisao(self, outro):
         if(outro is fan.Fan):
-            self.kill()
+            self.morrer()
         elif(outro is inimigo.Aranha):
-            self.kill()
+            self.morrer()
+
+
+    def morrer(self):
+        pygame.event.post(pygame.event.Event(utils.event_fimDeJogo))
+        self.kill()
+        
 
     def update(self):
         dt = utils.dt
