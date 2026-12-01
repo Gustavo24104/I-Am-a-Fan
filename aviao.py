@@ -1,17 +1,27 @@
 from typing import overload
 
+import os
 import pygame
 from pygame.event import get
 import fan
 import inimigo
 import utils
 import math
+import numpy as np
 
 
 class Aviao(pygame.sprite.Sprite):
     def __init__(self, clock) -> None:
         pygame.sprite.Sprite.__init__(self)
-        self.image, self.rect = utils.loadImage("aviao.png", -1, 0.1)
+        png = pygame.image.load(os.path.join(utils.data_dir, "aviao_papel.png")).convert_alpha()
+        self.w, self.h = png.get_size()
+        # fiz a hitbox sendo um quadrado, pq se o aviao girar fica esquisito
+        lado = int(math.hypot(self.w, self.h)) + 2
+        quadrado = pygame.Surface((lado, lado), pygame.SRCALPHA)
+        quadrado.blit(png, ((lado - self.w) // 2, (lado - self.h) // 2))
+        self.original = np.array(pygame.PixelArray(quadrado), dtype=np.uint32)
+        self.image = quadrado
+        self.rect = self.image.get_rect()
         # posicao no MUNDO em float (o rect eh so a posicao na tela, em int)
         self.x = 600.0
         self.y = 300.0
@@ -45,7 +55,7 @@ class Aviao(pygame.sprite.Sprite):
     #     self.accel[0], self.accel[1] = sumX * mag, sumY * mag
 
     def colidir_com_paredes(self):
-        w, h = self.rect.width, self.rect.height
+        w, h = self.w, self.h
         # paredes (esquerda e direita)
         if self.x < utils.PAREDE_ESQ:
             self.x = utils.PAREDE_ESQ
@@ -118,5 +128,10 @@ class Aviao(pygame.sprite.Sprite):
         # paredes, teto e chao
         self.colidir_com_paredes()
 
-        self.rect.x = round(self.x - utils.cam_x)
-        self.rect.y = round(self.y)
+        self.girar()
+
+    # gira o aviao pra apontar na direcao em que ele esta indo
+    def girar(self):
+        vx, vy = self.currSpeed
+        self.image = utils.rotacionar(self.original, math.atan2(vy, vx) + math.radians(30))
+        self.rect = self.image.get_rect(center=(self.x - utils.cam_x + self.w / 2, self.y + self.h / 2)) #tem que deixar o centro no mesmo lugar

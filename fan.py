@@ -34,41 +34,7 @@ class Fan(pygame.sprite.Sprite):
         self.rect = self.image.get_rect();
         self.angulo = 0;
         self.original = np.array(pygame.PixelArray(self.image), dtype=np.uint32)
-    
-    
-    # Aplica rotacoes na pixel array da fan pra animar ela
-    # entenda q o angulo eh passado em radianos
-    def rotacionar(self, angulo):
-        coss = math.cos(angulo)
-        sen = math.sin(angulo)
-        w, h = self.original.shape
-        centroX = (w - 1) / 2.0
-        centroY = (h - 1) / 2.0
         
-        xs, ys = np.indices((w, h), dtype=np.float64)
-        coords_dst = np.vstack([
-        (xs - centroX).ravel(),
-        (ys - centroY).ravel()
-        ])
-        
-        R_inv = np.array([
-        [ coss, sen],
-        [-sen, coss]
-        ])
-        coords_src = R_inv @ coords_dst
-        
-        originalX = np.rint(coords_src[0] + centroX).astype(np.int32).reshape(w, h)
-        originalY = np.rint(coords_src[1] + centroY).astype(np.int32).reshape(w, h)
-        
-        # pra nao dar index out of bounds
-        mascara = (originalX >= 0) & (originalX < w) & (originalY >= 0) & (originalY < h)
-        dst = np.zeros((w, h), dtype=np.uint32)
-        dst[mascara] = self.original[originalX[mascara], originalY[mascara]]
-        novo = pygame.Surface((w, h), pygame.SRCALPHA, self.image)
-        pygame.surfarray.blit_array(novo, dst)
-        
-        return novo
-    
     def update(self):
         self.rect.topleft = pygame.mouse.get_pos()
         
@@ -83,5 +49,4 @@ class Fan(pygame.sprite.Sprite):
                 self.velocidadeGiro = 0
         self.angulo = (self.angulo + self.velocidadeGiro * utils.dt) % 360
         
-        self.image = self.rotacionar(self.angulo)
-        
+        self.image = utils.rotacionar(self.original, self.angulo)

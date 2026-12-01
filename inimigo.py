@@ -6,16 +6,6 @@ import functools
 import random
 import math
 
-# Eu pensei em uma coluna de teia surgir meio aleatorio, dai pra quebrar tem 3 pontos, 
-# onde a fan da um daninho quando encosta (tipo 1 de dano, e o treco tem 3 de dano) ai cada vez q a fan encosta ele treme um pouquinho e da o dano
-# Mas dai tem que quebrar 3 pontos q tem 3 pontos de vida a cada ponto, dai a teia se desfaz
-# 
-# 
-# 
-# 
-# da pra gente fazer tipo uma aranha voadora? ou sla, uma mariposa, dai ela meio q segue o aviao, papo freeze monsters(talvez o aviao emita luiz? possivelmente)
-# segue o brainstorm 
-
 
 class Aranha(pygame.sprite.Sprite):
     def __init__(self, screen, player) -> None:
@@ -23,7 +13,7 @@ class Aranha(pygame.sprite.Sprite):
         TAMANHO_ARANHA = 50
         self.image = pygame.Surface([TAMANHO_ARANHA, TAMANHO_ARANHA], pygame.SRCALPHA)
         self.rect = self.image.get_rect();
-        pygame.draw.circle(self.image, (0, 0, 0), (TAMANHO_ARANHA/2, TAMANHO_ARANHA/2), TAMANHO_ARANHA/2)
+        self.desenhar(TAMANHO_ARANHA)
         self.pulou = False
         self.player = player
         
@@ -93,8 +83,26 @@ class Aranha(pygame.sprite.Sprite):
 
         self.rect.y = round(self.y)
         
+    # aranha:
+    def desenhar(self, T):
+        # patinhas
+        pygame.draw.rect(self.image, (0, 0, 0), (2, 16, 12, 3))
+        pygame.draw.rect(self.image, (0, 0, 0), (2, 23, 12, 3))
+        pygame.draw.rect(self.image, (0, 0, 0), (2, 30, 12, 3))
+        pygame.draw.rect(self.image, (0, 0, 0), (T - 14, 16, 12, 3))
+        pygame.draw.rect(self.image, (0, 0, 0), (T - 14, 23, 12, 3))
+        pygame.draw.rect(self.image, (0, 0, 0), (T - 14, 30, 12, 3))
+        # corpo
+        pygame.draw.circle(self.image, (0, 0, 0), (T / 2, T / 2), 15)
+        # olho
+        pygame.draw.circle(self.image, (255, 255, 255), (T / 2 - 5, T / 2 + 3), 4)
+        pygame.draw.circle(self.image, (255, 255, 255), (T / 2 + 5, T / 2 + 3), 4)
+        # pupila
+        pygame.draw.circle(self.image, (255, 0, 0), (T / 2 - 5, T / 2 + 4), 2)
+        pygame.draw.circle(self.image, (255, 0, 0), (T / 2 + 5, T / 2 + 4), 2)
+
     def desenha_teia(self):
-        altura = self.rect.y
+        altura = self.rect.centery    # vai do topo da tela ate o meio da aranha (o corpo cobre a ponta)
         if altura <= 0:               # aranha ainda acima da tela: sem teia
             return
         teia = pygame.Surface((3, altura), pygame.SRCALPHA)

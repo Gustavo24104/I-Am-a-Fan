@@ -2,6 +2,8 @@
 
 import pygame
 import os
+import math
+import numpy as np
 
 main_dir = os.path.split(os.path.abspath(__file__))[0]
 data_dir = os.path.join(main_dir, "data")
@@ -47,3 +49,37 @@ def loadSound(name):
     sound = pygame.mixer.Sound(fullname)
 
     return sound
+
+
+# Aplica rotacao (matriz) numa pixel array e devolve a imagem girada
+# entenda q o angulo eh passado em radianos
+def rotacionar(original, angulo):
+    coss = math.cos(angulo)
+    sen = math.sin(angulo)
+    w, h = original.shape
+    centroX = (w - 1) / 2.0
+    centroY = (h - 1) / 2.0
+    
+    xs, ys = np.indices((w, h), dtype=np.float64)
+    coords_dst = np.vstack([
+    (xs - centroX).ravel(),
+    (ys - centroY).ravel()
+    ])
+    
+    R_inv = np.array([
+    [ coss, sen],
+    [-sen, coss]
+    ])
+    coords_src = R_inv @ coords_dst
+    
+    originalX = np.rint(coords_src[0] + centroX).astype(np.int32).reshape(w, h)
+    originalY = np.rint(coords_src[1] + centroY).astype(np.int32).reshape(w, h)
+    
+    # pra nao dar index out of bounds
+    mascara = (originalX >= 0) & (originalX < w) & (originalY >= 0) & (originalY < h)
+    dst = np.zeros((w, h), dtype=np.uint32)
+    dst[mascara] = original[originalX[mascara], originalY[mascara]]
+    novo = pygame.Surface((w, h), pygame.SRCALPHA)
+    pygame.surfarray.blit_array(novo, dst)
+    
+    return novo

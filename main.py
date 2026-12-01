@@ -1,4 +1,5 @@
 from os import curdir
+import os
 
 import pygame;
 from aviao import *;
@@ -51,6 +52,7 @@ def try_spawn_enemy():
 
 
 def reiniciar_jogo():
+    global start
     sprites.empty()
     lista_arestas.clear()
     aranhas.empty()
@@ -85,9 +87,11 @@ jogando = True
 
 tela_morte = pygame.Surface((utils.LARGURA, utils.ALTURA), pygame.SRCALPHA)
 tela_morte.fill((0, 0, 0, 160)) 
-fonte_titulo = pygame.font.SysFont("arial", 64, bold=True)
-fonte_sub = pygame.font.SysFont("arial", 28)
-fonte_pontos = pygame.font.SysFont("arial", 28)
+FONTE = os.path.join(utils.data_dir, "Silkscreen.ttf")   # fonte pixelada (licenca OFL)
+fonte_titulo = pygame.font.Font(FONTE, 56)
+fonte_sub = pygame.font.Font(FONTE, 24)
+fonte_pontos = pygame.font.Font(FONTE, 24)
+fonte_timer = pygame.font.Font(FONTE, 32)
 
 
 while True:
@@ -127,12 +131,18 @@ while True:
     sprites.draw(screen)
     cenario.desenhar_frente(screen, utils.cam_x)
     
+    if (jogando):
+        # timer no canto de cima a direita
+        tempo = (pygame.time.get_ticks() - start) / 1000
+        txt_timer = fonte_timer.render(f"{tempo:.1f}s", False, (255, 255, 255))
+        screen.blit(txt_timer, txt_timer.get_rect(topright=(utils.LARGURA - 20, 20)))
+
     if (not jogando):
         pontuacao = ((end - start) * 2) // 1000 # 2 pontos por segundo vivo
         screen.blit(tela_morte, (0, 0))
-        txt_titulo = fonte_titulo.render("Você perdeu! :(", True, (255, 80, 80))
-        txt_sub = fonte_sub.render( "Aperte R para reiniciar!", True, (240, 240, 240)) 
-        txt_pontos = fonte_pontos.render("Pontuação: " + str(pontuacao) + " pontos", True, (240, 240, 240)) # TODO: Adicionar pontuacao
+        txt_titulo = fonte_titulo.render("Você perdeu! :(", False, (255, 80, 80))
+        txt_sub = fonte_sub.render( "Aperte R para reiniciar!", False, (240, 240, 240)) 
+        txt_pontos = fonte_pontos.render("Pontuação: " + str(pontuacao) + " pontos", False, (240, 240, 240)) # TODO: Adicionar pontuacao
         screen.blit(txt_titulo, txt_titulo.get_rect(center=(utils.LARGURA // 2, utils.ALTURA // 2 - 30)))
         screen.blit(txt_sub, txt_sub.get_rect(center=(utils.LARGURA // 2, utils.ALTURA // 2 + 30))) 
         screen.blit(txt_pontos, txt_pontos.get_rect(center=(utils.LARGURA // 2, utils.ALTURA // 2 + 60))) 
